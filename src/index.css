@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #0b1120;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgb(16 185 129 / 0.08), transparent 36%),
+      radial-gradient(circle at 90% 8%, rgb(56 189 248 / 0.07), transparent 34%);
+    background-attachment: fixed;
+  }
+}
+
+/* Native modal scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(2 6 23 / 0.8);
+  backdrop-filter: blur(4px);
+}
+
+/* Ensure dialogs without [open] never override browser hidden state */
+dialog:not([open]) {
+  display: none;
+}
+
+/* Scrollable single-row tab bar with edge fades */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.tabs-scroller {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  --fade-size: 2.25rem;
+  scroll-padding-inline: var(--fade-size);
+  -webkit-overflow-scrolling: touch;
+  transition: --fade-start 0.2s ease, --fade-end 0.2s ease;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+}
+
+.tabs-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .tabs-scroller {
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.tabs-scroller.more-start {
+  --fade-start: var(--fade-size);
+}
+
+.tabs-scroller.more-end {
+  --fade-end: var(--fade-size);
+}
+
+/* Selected tab underline indicator via pseudo-element border (no color-only state or layout shift) */
+[role="tab"] {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid #10b981;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
